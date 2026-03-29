@@ -1,0 +1,1677 @@
+<meta name='viewport' content='width=device-width, initial-scale=1'/><!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CICLO DE KREBS - Bioquímica</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #ff1744;
+            --secondary: #00e676;
+            --accent: #2196f3;
+            --dark: #1a1a2e;
+            --darker: #0f0f1e;
+            --light: #e8eaf6;
+            --surface: #16213e;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--darker) 0%, var(--dark) 100%);
+            color: var(--light);
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* HEADER Y MENÚ */
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: rgba(26, 26, 46, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 3px solid var(--primary);
+            z-index: 1000;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 15px;
+            box-shadow: 0 0 20px rgba(255, 23, 68, 0.3);
+        }
+
+        .title {
+            font-size: 18px;
+            font-weight: bold;
+            color: var(--primary);
+            text-shadow: 0 0 10px var(--primary);
+        }
+
+        .hamburger {
+            background: none;
+            border: none;
+            color: var(--primary);
+            font-size: 24px;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+
+        .hamburger:active {
+            transform: scale(0.9);
+        }
+
+        .menu-container {
+            position: fixed;
+            top: 60px;
+            left: 0;
+            right: 0;
+            max-height: 0;
+            overflow-y: auto;
+            background: rgba(22, 33, 62, 0.98);
+            transition: max-height 0.4s ease;
+            z-index: 999;
+        }
+
+        .menu-container.active {
+            max-height: 60vh;
+        }
+
+        .menu-content {
+            padding: 15px;
+        }
+
+        .menu-item {
+            padding: 12px;
+            margin: 8px 0;
+            background: var(--surface);
+            border-left: 3px solid var(--primary);
+            cursor: pointer;
+            border-radius: 4px;
+            transition: all 0.3s;
+            color: var(--light);
+        }
+
+        .menu-item:active {
+            background: var(--accent);
+            color: white;
+        }
+
+        /* MAIN CONTENT */
+        main {
+            margin-top: 60px;
+            padding: 15px;
+            max-width: 100%;
+            min-height: calc(100vh - 60px);
+        }
+
+        .container {
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+
+        .container.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* SECTIONS */
+        .section {
+            background: var(--surface);
+            border: 2px solid var(--primary);
+            border-radius: 8px;
+            padding: 15px;
+            margin: 12px 0;
+            backdrop-filter: blur(10px);
+        }
+
+        .section-title {
+            color: var(--primary);
+            font-size: 18px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            user-select: none;
+            font-weight: bold;
+        }
+
+        .expand-icon {
+            display: inline-block;
+            transition: transform 0.3s;
+            font-size: 20px;
+        }
+
+        .section.expanded .expand-icon {
+            transform: rotate(180deg);
+        }
+
+        .section-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease;
+            color: var(--light);
+            line-height: 1.6;
+        }
+
+        .section.expanded .section-content {
+            max-height: 3000px;
+        }
+
+        .subsection {
+            margin: 15px 0;
+            padding: 12px;
+            background: rgba(255, 23, 68, 0.1);
+            border-left: 3px solid var(--secondary);
+            border-radius: 4px;
+        }
+
+        .subsection-title {
+            color: var(--secondary);
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        /* ELEMENTOS 3D */
+        .molecule-3d {
+            width: 100%;
+            height: 200px;
+            background: linear-gradient(135deg, rgba(255, 23, 68, 0.2) 0%, rgba(33, 150, 243, 0.2) 100%);
+            border: 2px solid var(--primary);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            color: var(--primary);
+            margin: 12px 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .molecule-3d::before {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(255, 23, 68, 0.4) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(33, 150, 243, 0.4) 0%, transparent 50%),
+                radial-gradient(circle at 40% 20%, rgba(0, 230, 118, 0.3) 0%, transparent 50%);
+            animation: floatMolecule 8s ease-in-out infinite;
+        }
+
+        @keyframes floatMolecule {
+            0%, 100% { transform: translateY(0px) scale(1); }
+            50% { transform: translateY(-25px) scale(1.15); }
+        }
+
+        .molecule-text {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        /* TABLA */
+        .table-container {
+            overflow-x: auto;
+            margin: 12px 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        th {
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            color: white;
+            padding: 10px;
+            text-align: left;
+            border-radius: 4px 4px 0 0;
+        }
+
+        td {
+            padding: 10px;
+            border-bottom: 1px solid var(--primary);
+        }
+
+        tr:nth-child(even) {
+            background: rgba(255, 23, 68, 0.08);
+        }
+
+        /* QUIZ */
+        .quiz-container {
+            background: var(--surface);
+            border: 2px solid var(--accent);
+            border-radius: 8px;
+            padding: 15px;
+            margin: 12px 0;
+        }
+
+        .question {
+            display: none;
+        }
+
+        .question.active {
+            display: block;
+            animation: fadeIn 0.3s;
+        }
+
+        .question-title {
+            color: var(--primary);
+            font-weight: bold;
+            margin-bottom: 12px;
+            font-size: 16px;
+        }
+
+        .option {
+            background: rgba(33, 150, 243, 0.2);
+            border: 2px solid var(--accent);
+            border-radius: 6px;
+            padding: 12px;
+            margin: 8px 0;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .option:active {
+            background: var(--accent);
+            border-color: var(--primary);
+            transform: scale(0.98);
+        }
+
+        .option input[type="radio"] {
+            cursor: pointer;
+        }
+
+        .option.correct {
+            background: rgba(0, 230, 118, 0.2);
+            border-color: #00e676;
+        }
+
+        .option.incorrect {
+            background: rgba(255, 23, 68, 0.2);
+            border-color: #ff1744;
+        }
+
+        .feedback {
+            margin-top: 12px;
+            padding: 12px;
+            border-radius: 6px;
+            display: none;
+            font-size: 14px;
+        }
+
+        .feedback.show {
+            display: block;
+        }
+
+        .feedback.correct {
+            background: rgba(0, 230, 118, 0.2);
+            color: #00e676;
+            border-left: 3px solid #00e676;
+        }
+
+        .feedback.incorrect {
+            background: rgba(255, 23, 68, 0.2);
+            color: #ff6b6b;
+            border-left: 3px solid #ff6b6b;
+        }
+
+        .quiz-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 14px;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:active {
+            transform: scale(0.95);
+            box-shadow: 0 0 20px var(--primary);
+        }
+
+        .btn-secondary {
+            background: var(--accent);
+            color: white;
+        }
+
+        .btn-secondary:active {
+            transform: scale(0.95);
+            box-shadow: 0 0 20px var(--accent);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .quiz-progress {
+            color: var(--primary);
+            margin-bottom: 12px;
+            font-weight: bold;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: rgba(255, 23, 68, 0.2);
+            border-radius: 3px;
+            overflow: hidden;
+            margin-bottom: 12px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            width: 0%;
+            transition: width 0.3s;
+        }
+
+        .score-card {
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            margin: 15px 0;
+            font-weight: bold;
+        }
+
+        .score-value {
+            font-size: 36px;
+            margin: 10px 0;
+        }
+
+        /* LISTAS Y CONTENIDO */
+        ul, ol {
+            margin-left: 20px;
+            margin-top: 10px;
+        }
+
+        li {
+            margin: 8px 0;
+            line-height: 1.5;
+        }
+
+        .key-point {
+            background: rgba(255, 23, 68, 0.15);
+            border-left: 4px solid var(--primary);
+            padding: 12px;
+            margin: 12px 0;
+            border-radius: 4px;
+            font-weight: 500;
+        }
+
+        .formula {
+            background: rgba(33, 150, 243, 0.1);
+            padding: 12px;
+            border-radius: 6px;
+            font-family: 'Courier New', monospace;
+            margin: 10px 0;
+            border: 1px solid var(--accent);
+            overflow-x: auto;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 600px) {
+            .title {
+                font-size: 16px;
+            }
+
+            .section {
+                padding: 12px;
+                margin: 10px 0;
+            }
+
+            table {
+                font-size: 12px;
+            }
+
+            th, td {
+                padding: 8px;
+            }
+        }
+
+        /* FOOTER */
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: var(--primary);
+            margin-top: 30px;
+            border-top: 1px solid var(--primary);
+            font-size: 12px;
+        }
+
+        /* INFO BOX */
+        .info-box {
+            background: linear-gradient(135deg, rgba(255, 23, 68, 0.2), rgba(33, 150, 243, 0.2));
+            border: 1px solid var(--primary);
+            border-radius: 8px;
+            padding: 15px;
+            margin: 12px 0;
+        }
+
+        .info-icon {
+            color: var(--primary);
+            font-weight: bold;
+            margin-right: 8px;
+        }
+
+        .reaction-step {
+            background: rgba(0, 230, 118, 0.1);
+            padding: 12px;
+            margin: 10px 0;
+            border-left: 4px solid var(--secondary);
+            border-radius: 4px;
+        }
+
+        .reaction-number {
+            color: var(--secondary);
+            font-weight: bold;
+            font-size: 16px;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="title">⚡ CICLO DE KREBS</div>
+        <button class="hamburger" onclick="toggleMenu()">☰</button>
+    </header>
+
+    <nav class="menu-container" id="menu">
+        <div class="menu-content">
+            <div class="menu-item" onclick="openSection('intro')">📚 Introducción</div>
+            <div class="menu-item" onclick="openSection('pdh')">🔧 Complejo PDH</div>
+            <div class="menu-item" onclick="openSection('regulacion-pdh')">⚙️ Regulación PDH</div>
+            <div class="menu-item" onclick="openSection('acetilcoa')">🎯 Acetil-CoA</div>
+            <div class="menu-item" onclick="openSection('reacciones')">🔄 8 Reacciones del Ciclo</div>
+            <div class="menu-item" onclick="openSection('regulacion')">🛑 Regulación del Ciclo</div>
+            <div class="menu-item" onclick="openSection('energia')">⚡ Balance Energético</div>
+            <div class="menu-item" onclick="openSection('anaplerotic')">🔁 Reacciones Anapléroticas</div>
+            <div class="menu-item" onclick="openSection('dental')">🦷 Importancia Dental</div>
+            <div class="menu-item" onclick="openSection('quiz')">❓ Quiz (40+ preguntas)</div>
+            <div class="menu-item" onclick="openSection('resumen')">📋 Resumen Final</div>
+        </div>
+    </nav>
+
+    <main>
+        <!-- INTRODUCCIÓN -->
+        <div id="intro" class="container active">
+            <div class="section">
+                <div class="section-title" onclick="toggleSection(this)">
+                    <span class="expand-icon">▼</span>
+                    Introducción - ¿Qué es el Ciclo de Krebs?
+                </div>
+                <div class="section-content">
+                    <div class="info-box">
+                        <span class="info-icon">🔬</span>
+                        <strong>Ciclo de Krebs (TCA):</strong> Es el ciclo central del metabolismo aeróbico donde se oxida completamente el Acetil-CoA a CO₂, generando coenzimas reducidas para la fosforilación oxidativa
+                    </div>
+
+                    <div class="molecule-3d">
+                        <div class="molecule-text">CICLO DE KREBS<br>Centro Metabólico</div>
+                    </div>
+
+                    <div class="subsection">
+                        <div class="subsection-title">¿Cuándo está ACTIVO el Ciclo de Krebs?</div>
+                        <ul>
+                            <li><strong>POST-PRANDIAL:</strong> Después de comer cuando hay oxígeno disponible</li>
+                            <li><strong>AEROBIOSIS:</strong> En presencia de oxígeno</li>
+                            <li>La vía glucolítica está ACTIVA</li>
+                            <li>Los músculos y tejidos tienen cantidad acorde de O₂</li>
+                        </ul>
+                    </div>
+
+                    <div class="subsection">
+                        <div class="subsection-title">Ubicación en la Célula</div>
+                        <ul>
+                            <li>Ocurre en la MITOCONDRIA (matriz mitocondrial)</li>
+                            <li>El piruvato entra a la mitocondria por transporte activo antiporte</li>
+                            <li>Entra: Piruvato</li>
+                            <li>Sale: Un protón (H⁺)</li>
+                        </ul>
+                    </div>
+
+                    <div class="subsection">
+                        <div class="subsection-title">Relación con Glicólisis</div>
+                        <ul>
+                            <li><strong>Glicólisis ANAERÓBICA:</strong> Produce LACTATO (sin oxígeno)</li>
+                            <li><strong>Glicólisis AERÓBICA:</strong> Produce ACETIL-CoA (con oxígeno)</li>
+                            <li>El piruvato de glicólisis se transporta a la mitocondria</li>
+                            <li>En la mitocondria se convierte en ACETIL-CoA</li>
+                        </ul>
+                    </div>
+
+                    <div class="key-point">
+                        🎯 <strong>IMPORTANTE:</strong> El Acetil-CoA se forma FUERA del ciclo de Krebs (no es parte del ciclo)
+                    </div>
+
+                    <div class="subsection">
+                        <div class="subsection-title">Funciones del Ciclo de Krebs</div>
+                        <ol>
+                            <li><strong>Generación de energía:</strong> Produce coenzimas reducidas (NADH, FADH₂)</li>
+                            <li><strong>Síntesis de biomoléculas:</strong> Los intermediarios se usan para síntesis</li>
+                            <li><strong>Degradación de biomoléculas:</strong> Descompone moléculas complejas</li>
+                            <li><strong>Producción de moléculas de desecho:</strong> CO₂ y H₂O</li>
+                        </ol>
+                    </div>
+
+                    <div class="key-point" style="background: rgba(0, 230, 118, 0.15); border-left-color: var(--secondary);">
+                        💡 <strong>El Ciclo de Krebs es el CENTRO de las rutas metabólicas</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- COMPLEJO PDH -->
+        <div id="pdh" class="container">
+            <div class="section">
+                <div class="section-title" onclick="toggleSection(this)">
+                    <span class="expand-icon">▼</span>
+                    Complejo Piruvato Deshidrogenasa (PDH)
+                </div>
+                <div class="section-content">
+                    <div class="info-box">
+                        <span class="info-icon">⚙️</span>
+                        <strong>Complejo Multienzimático PDH:</strong> Convierte piruvato en Acetil-CoA mediante descarboxilación
+                    </div>
+
+                    <div class="molecule-3d">
+                        <div class="molecule-text">PIRUVATO DESHIDROGENASA<br>E1, E2, E3 (30:60:6)</div>
+                    </div>
+
+                    <div class="subsection">
+                        <div class="subsection-title">Reacción Global</div>
+                        <div class="formula">
+                            Piruvato + CoA + NAD⁺ → Acetil-CoA + NADH + CO₂
+                        </div>
+                        <p style="margin-top: 10px;"><strong>Características:</strong></p>
+                        <ul>
+                            <li>Reacción UNIDIRECCIONAL</li>
+                            <li>EXERGÓNICA (libera energía)</li>
+                            <li>ESPONTÁNEA</li>
+                        </ul>
+                    </div>
+
+                    <div class="subsection">
+                        <div class="subsection-title">Estructura del Complejo PDH</div>
+                        <ul>
+                            <li><strong>3 Enzimas catalíticas:</strong> E1, E2, E3</li>
+                            <li><strong>Relación estequiométrica:</strong> 30:60:6</li>
+                            <li>60 subunidades E2 forman el núcleo del complejo</li>
+                            <li>30 subunidades heterotetrámeros E1</li>
+                            <li>6 subunidades homodiméricas E3</li>
+                            <li><strong>2 enzimas regulatorias:</strong> PDK (kinasa) y PDP (fosfatasa)</li>
+                        </ul>
+                    </div>
+
+                    <div class="subsection">
+                        <div class="subsection-title">5 Cofactores del Complejo PDH</div>
+                        <ul>
+                            <li><strong>1. TPP (Pirofosfato de Tiamina):</strong> Derivado de vitamina B₆, grupo prostético en E1</li>
+                            <li><strong>2. FAD:</strong> Flavina Adenina Dinucleótido</li>
+                            <li><strong>3. NAD:</strong> Nicotinamida Adenina Dinucleótido</li>
+                            <li><strong>4. CoA:</strong> Coenzima A</li>
+                            <li><strong>5. Lipoamida:</strong> Cofactor único y versátil</li>
+                        </ul>
+                    </div>
+
+                    <div class="subsection">
+                        <div class="subsection-title">E1 - Piruvato Descarboxilasa</div>
+                        <div class="reaction-step">
+                            <div class="reaction-number">Reacción E1:</div>
+                            <div class="formula">Piruvato + Lipoamida → S-acetildihidrolipoamida + CO₂</div>
+                        </div>
+                        <ul>
+                            <li><strong>Función:</strong> Elimina grupos carboxilos</li>
+                            <li><strong>Estructura:</strong> Heterotetrámero (2 subunidades α + 2 subunidades β)</li>
+                            <li><strong>Coenzima:</strong> TPP (grupo prostético covalente)</li>
+                            <li><strong>Reacción:</strong> El carbono que se elimina forma CO₂</li>
+                        </ul>
+                    </div>
+
+                    <div class="subsection">
+                        <div class="subsection-title">E2 - Dihidrolipoil Transacetilasa</div>
+                        <div class="reaction-step">
+                            <div class="reaction-number">Reacción E2:</div>
+                            <div class="formula">CoA + S-acetildihidrolipoamida → Acetil-CoA + Dihidrolipoamida</div>
+                        </div>
+                        <ul>
+                            <li><strong>Función:</strong> Transfiere grupos acetilos</li>
+                            <li><strong>Reacción:</strong> Transferencia de grupos acetilos del CoA</li>
+                        </ul>
+                    </div>
+
+                    <div class="subsection">
+                        <div class="subsection-title">E3 - Dihidrolipoil Deshidrogenasa</div>
+                        <div class="reaction-step">
+                            <div class="reaction-number">Reacción E3:</div>
+                            <div class="formula">Dihidrolipoamida + NAD⁺ → Lipoamida + NADH</div>
+                        </div>
+                        <ul>
+                            <li><strong>Función:</strong> Reacción de óxido-reducción</li>
+                            <li><strong>Producto:</strong> NADH reducido y lipoamida oxidada</li>
+                        </ul>
+                    </div>
+
+                    <div class="key-point">
+                        🔴 <strong>DATO IMPORTANTE:</strong> Las enzimas del complejo PDH captan hidrogeniones (H⁺) y se transforman en NADH
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- REGULACIÓN PDH -->
+        <div id="regulacion-pdh" class="container">
+            <div class="section">
+                <div class="section-title" onclick="toggleSection(this)">
+                    <span class="expand-icon">▼</span>
+                    Regulación del Complejo PDH
+                </div>
+                <div class="section-content">
+                    <div class="subsection">
+                        <div class="subsection-title">Piruvato Deshidrogenasa Kinasa (PDK) - FOSFORILA</div>
+                        <ul>
+                            <li><strong>Unión:</strong> Fuertemente unida al complejo PDH</li>
+                            <li><strong>Función:</strong> FOSFORILA en 3 residuos de SER (serina) de E1</li>
+                            <li><strong>Efecto:</strong> PDH fosforilada es INACTIVA</li>
+                            <li><strong>Situación:</strong> Ayuno → Cascada AMP cíclico → Kinasa → Fosforilación</li>
+                        </ul>
+                    </div>
+
+                    <div class="subsection">
+                        <div class="subsection-title">Piruvato Deshidrogenasa Fosfatasa (PDP) - DESFOSFORILA</div>
+                        <ul>
+                            <li><strong>Unión:</strong> Débil y poco estable al complejo PDH</li>
+                            <li><strong>Función:</strong> DESFOSFORILA (quita fosfatos)</li>
+                            <li><strong>Efecto:</strong> PDH desfosforilada es ACTIVA</li>
+                            <li><strong>Situación:</strong> Post-prandial → Cascada insulina → Fosfatasa → Desfosforilación</li>
+                        </ul>
+                    </div>
+
+                    <div class="molecule-3d">
+                        <div class="molecule-text">REGULACIÓN POR FOSFORILACIÓN<br>PDK vs PDP</div>
+                    </div>
+
+                    <div class="key-point">
+                        🔄 <strong>RESUMEN REGULACIÓN:</strong>
+                        <div style="margin-top: 10px;">
+                            <strong>AYUNO:</strong> AMP cíclico → Kinasa → Fosforilación → PDH INACTIVA
+                            <br>
+                            <strong>POST-PRANDIAL:</strong> Insulina → Fosfatasa → Desfosforilación → PDH ACTIVA
+                        </div>
+                    </div>
+
+                    <div class="subsection">
+                        <div class="subsection-title">Importancia de la Regulación</div>
+                        <p>La regulación controla:</p>
+                        <ul>
+                            <li>La ENTRADA de glúcidos en el ciclo de ácidos tricarboxílicos</li>
+                            <li>La entrada de ácidos grasos</li>
+                            <li>La VELOCIDAD del ciclo de Krebs</li>
+                        </ul>
+                    </div>
+
+                    <div class="subsection">
+                        <div class="subsection-title">2 Mecanismos de Regulación</div>
+                        <ul>
+                            <li><strong>1. Modificación Covalente Reversible:</strong>
+                                <ul>
+                                    <li>Fosforilación por kinasa</li>
+                                    <li>Desfosforilación por fosfatasa</li>
+                                </ul>
+                            </li>
+                            <li><strong>2. Inhibición Alostérica por Metabolitos:</strong>
+                                <ul>
+                                    <li>El complejo inhibido por ATP, activado por AMP</li>
+                                    <li>E2 inhibida por Acetil-CoA, activada por CoASH</li>
+                                    <li>E3 regulada por niveles NADH/NAD⁺</li>
+                                </ul>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ACETIL-COA -->
+        <div id="acetilcoa" class="container">
+            <div class="section">
+                <div class="section-title" onclick="toggleSection(this)">
+                    <span class="expand-icon">▼</span>
+                    Fuentes y Destinos del Acetil-CoA
+                </div>
+                <div class="section-content">
+                    <div class="info-box">
+                        <span class="info-icon">🎯</span>
+                        <strong>Acetil-CoA:</strong> Punto central de convergencia de todos los caminos metabólicos
+                    </div>
+
+                    <div class="subsection">
+                        <div class="subsection-title">Fuentes del Acetil-CoA</div>
+                        <ul>
+                            <li><strong>1. Glicólisis:</strong> Glucosa → Piruvato → Acetil-CoA (principal)</li>
+                            <li><strong>2. Beta Oxidación:</strong> Ácidos grasos → Acetil-CoA</li>
+                            <li><strong>3. Cuerpos Cetónicos:</strong> Metabolismo de lípidos</li>
+                            <li><strong>4. Aminoácidos:</strong> Degradación de proteínas</li>
+                        </ul>
+                    </div>
+
+                    <div class="molecule-3d">
+                        <div class="molecule-text">ACETIL-COA<br>Centro de Convergencia</div>
+                    </div>
+
+                    <div class="subsection">
+                        <div class="subsection-title">Destinos del Acetil-CoA</div>
+                        <ul>
+                            <li><strong>1. Ciclo de Krebs:</strong> Oxidación completa a CO₂ para ATP</li>
+                            <li><strong>2. Síntesis de Ácidos Grasos:</strong> Construcción de lípidos (=C=O)</li>
+                            <li><strong>3. Síntesis de Colesterol:</strong> Producción de esteroides</li>
+                            <li><strong>4. Síntesis de Cuerpos Cetónicos:</strong> En ayuno prolongado</li>
+                            <li><strong>5. Síntesis de RNH₃:</strong> Para formación de proteínas</li>
+                        </ul>
+                    </div>
+
+                    <div class="key-point">
+                        🔴 <strong>DATO CRÍTICO:</strong> El Acetil-CoA entra al ciclo de Krebs condensándose con OXALOACETATO (4C) para formar CITRATO (6C)
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- REACCIONES DEL CICLO -->
+        <div id="reacciones" class="container">
+            <div class="section">
+                <div class="section-title" onclick="toggleSection(this)">
+                    <span class="expand-icon">▼</span>
+                    Las 8 Reacciones del Ciclo de Krebs
+                </div>
+                <div class="section-content">
+                    <div class="info-box">
+                        <span class="info-icon">🔄</span>
+                        <strong>El ciclo consta de 8 reacciones consecutivas</strong>
+                    </div>
+
+                    <div class="subsection">
+                        <div class="reaction-number">PASO 1: Síntesis de Citrato</div>
+                        <div class="formula">Acetil-CoA (2C) + Oxaloacetato (4C) → Citrato (6C) + CoA-SH</div>
+                        <ul>
+                            <li><strong>Enzima:</strong> Citrato Sintasa</li>
+                            <li><strong>Tipo de reacción:</strong> Condensación Aldólica</li>
+                            <li><strong>Características:</strong> Irreversible, espontánea, exergónica (ΔG° = -32.2 kJ/mol)</li>
+                            <li><strong>Energía:</strong> Se libera energía de la hidrólisis del enlace Tioester del Acetil-CoA</li>
+                        </ul>
+                    </div>
+
+                    <div class="subsection">
+                        <div class="reaction-number">PASO 2: Transformación de Citrato a Isocitrato</div>
+                        <div class="formula">Citrato → Cis-Aconitato → Isocitrato</div>
+                        <ul>
+                            <li><strong>Enzima:</strong> Aconitasa</li>
+                            <li><strong>Tipo:</strong> Isomerización (deshidratación + hidratación)</li>
+                            <li><strong>Intermediario:</strong> Cis-Aconitato</li>
+                            <li><strong>ΔG°:</strong> Positivo y elevado, dirige hacia derecha</li>
+                        </ul>
+                        <div class="key-point">
+                            🦷 <strong>BioquiTip DENTAL:</strong> Aconitasa se inhibe por FLÚOR → Flúor inhibe ciclo → Bacterias sin energía → Mueren → NO CARIES
+                        </div>
+                    </div>
+
+                    <div class="subsection">
+                        <div class="reaction-number">PASO 3: Descarboxilación Oxidativa del Isocitrato</div>
+                        <div class="formula">Isocitrato → α-Cetoglutarato + CO₂ + NADH</div>
+                        <ul>
+                            <li><strong>Enzima:</strong> Isocitrato Deshidrogenasa</li>
+                            <li><strong>Productos:</strong> α-cetoglutarato, CO₂ liberado, NAD adquiere H → NADH</li>
+                            <li><strong>Isoformas:</strong> NAD (mitocondria) o NADP (mitocondria y citosol)</li>
+                            <li><strong>ΔG°:</strong> -20.9 kJ/mol</li>
+                        </ul>
+                    </div>
+
+                    <div class="subsection">
+                        <div class="reaction-number">PASO 4: Descarboxilación Oxidativa del α-Cetoglutarato</div>
+                        <div class="formula">α-Cetoglutarato → Succinil-CoA + CO₂ + NADH</div>
+                        <ul>
+                            <li><strong>Enzima:</strong> α-Cetoglutarato Deshidrogenasa (complejo multienzimático)</li>
+                            <li><strong>Similar a:</strong> Complejo Piruvato Deshidrogenasa</li>
+                            <li><strong>Productos:</strong> Succinil-CoA, CO₂ en C3, se enlaza una CoA</li>
+                            <li><strong>ΔG°:</strong> -33.5 kJ/mol</li>
+                        </ul>
+                    </div>
+
+                    <div class="subsection">
+                        <div class="reaction-number">PASO 5: Conversión de Succinil-CoA a Succinato</div>
+                        <div class="formula">Succinil-CoA + GDP + Pi → Succinato + GTP + CoA-SH</div>
+                        <ul>
+                            <li><strong>Enzima:</strong> Tioquinasa o Succinil-CoA Sintetasa</li>
+                            <li><strong>Reacción:</strong> FOSFORILACIÓN a nivel de sustrato</li>
+                            <li><strong>Energía:</strong> Se genera GTP (análogo de ATP)</li>
+                            <li><strong>Conversión:</strong> GTP → ATP (por nucleósido difosfato quinasa)</li>
+                            <li><strong>ΔG°:</strong> -2.9 kJ/mol</li>
+                        </ul>
+                    </div>
+
+                    <div class="subsection">
+                        <div class="reaction-number">PASO 6: Oxidación del Succinato</div>
+                        <div class="formula">Succinato + FAD → Fumarato + FADH₂</div>
+                        <ul>
+                            <li><strong>Enzima:</strong> Succinato Deshidrogenasa (complejo multienzimático)</li>
+                            <li><strong>Ubicación:</strong> Membrana interna mitocondrial</li>
+                            <li><strong>Tipo:</strong> Óxido-reducción</li>
+                            <li><strong>Producto:</strong> FADH₂ (coenzima reducida para cadena de transporte)</li>
+                            <li><strong>Cambio:</strong> Se crea doble enlace entre C2 y C3</li>
+                            <li><strong>ΔG°:</strong> 0 kJ/mol</li>
+                        </ul>
+                    </div>
+
+                    <div class="subsection">
+                        <div class="reaction-number">PASO 7: Hidratación del Fumarato</div>
+                        <div class="formula">Fumarato + H₂O → L-Malato</div>
+                        <ul>
+                            <li><strong>Enzima:</strong> Fumarato Hidratasa o Fumarasa</li>
+                            <li><strong>Reacción:</strong> Inclusión de una molécula de agua</li>
+                            <li><strong>ΔG°:</strong> -3.8 kJ/mol</li>
+                        </ul>
+                    </div>
+
+                    <div class="subsection">
+                        <div class="reaction-number">PASO 8: Oxidación del Malato</div>
+                        <div class="formula">L-Malato + NAD⁺ → Oxaloacetato + NADH + H⁺</div>
+                        <ul>
+                            <li><strong>Enzima:</strong> Malato Deshidrogenasa</li>
+                            <li><strong>Tipo:</strong> Óxido-reducción</li>
+                            <li><strong>Producto:</strong> Oxaloacetato (regenerado para siguiente ciclo)</li>
+                            <li><strong>Nota:</strong> Reacción NO es termodinámicamente favorable, pero ocurre porque oxaloacetato es removido rápidamente por citrato sintasa</li>
+                            <li><strong>ΔG°:</strong> 29.7 kJ/mol</li>
+                        </ul>
+                    </div>
+
+                    <div class="key-point">
+                        🎯 <strong>ECUACIÓN ESTEQUIOMÉTRICA DEL CICLO:</strong>
+                        <div class="formula" style="margin-top: 10px;">
+                            Acetil-CoA + 3 NAD⁺ + FAD⁺ + GDP + Pi + 2 H₂O → 2 CO₂ + CoA-SH + 3 NADH + FADH₂ + GTP + 3 H⁺
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- REGULACIÓN DEL CICLO -->
+        <div id="regulacion" class="container">
+            <div class="section">
+                <div class="section-title" onclick="toggleSection(this)">
+                    <span class="expand-icon">▼</span>
+                    Regulación del Ciclo de Krebs
+                </div>
+                <div class="section-content">
+                    <div class="subsection">
+                        <div class="subsection-title">1. CITRATO SINTASA</div>
+                        <p><strong>Inhibida por:</strong></p>
+                        <ul>
+                            <li>Succinil-CoA</li>
+                            <li>ATP</li>
+                            <li>NADPH</li>
+                            <li>Ésteres de CoA</li>
+                            <li>Ácidos grasos de cadena larga (18C)</li>
+                        </ul>
+                    </div>
+
+                    <div class="subsection">
+                        <div class="subsection-title">2. ACONITASA</div>
+                        <p><strong>Inhibida por:</strong> Fluoroacetato (se convierte en fluorocitrato)</p>
+                        <div class="key-point">
+                            🦷 <strong>Importancia Dental:</strong> Flúor en pastas de dientes
+                        </div>
+                    </div>
+
+                    <div class="subsection">
+                        <div class="subsection-title">3. ISOCITRATO DESHIDROGENASA</div>
+                        <p><strong>Inhibida por:</strong> NADH, ATP</p>
+                        <p><strong>Estimulada por:</strong> ADP, AMP, NAD⁺</p>
+                    </div>
+
+                    <div class="subsection">
+                        <div class="subsection-title">4. α-CETOGLUTARATO DESHIDROGENASA</div>
+                        <p><strong>Inhibida por:</strong> NADH, ATP, GTP, Succinil-CoA</p>
+                        <p><strong>Estimulada por:</strong> ADP, AMP, Ca²⁺, NAD⁺</p>
+                    </div>
+
+                    <div class="subsection">
+                        <div class="subsection-title">5. SUCCINATO DESHIDROGENASA</div>
+                        <p><strong>Activada por:</strong> Succinato, fósforo inorgánico, ATP, Coenzima Q (CoQ) reducida</p>
+                        <p><strong>Inhibida por:</strong> Oxalacetato</p>
+                    </div>
+
+                    <div class="subsection">
+                        <div class="subsection-title">6. FUMARASA</div>
+                        <p><strong>Inhibida por:</strong> ATP, su sustrato</p>
+                    </div>
+
+                    <div class="molecule-3d">
+                        <div class="molecule-text">REGULACIÓN ALOSTÉRICA<br>Feedback Negativo</div>
+                    </div>
+
+                    <div class="key-point">
+                        🔴 <strong>REGLA GENERAL DE REGULACIÓN:</strong>
+                        <div style="margin-top: 10px;">
+                            Todas las deshidrogenasas se INHIBEN si hay:
+                            <br>• Coenzimas reducidas en GRANDES cantidades (NADH, FADH₂ altos)
+                            <br>• Coenzimas oxidadas en POCAS cantidades (NAD⁺ bajo)
+                            <br><br>
+                            Se ACTIVAN si hay:
+                            <br>• Coenzimas reducidas en POCAS cantidades (necesito más)
+                            <br>• Coenzimas oxidadas en GRANDES cantidades (puedo trabajar)
+                        </div>
+                    </div>
+
+                    <div class="key-point" style="background: rgba(0, 230, 118, 0.15); border-left-color: var(--secondary);">
+                        💡 <strong>¿POR QUÉ?</strong> Porque el ciclo genera coenzimas reducidas que van a fosforilación oxidativa. Si genero muchas, saturarán esa vía, por eso se inhibe.
+                        <br><br>
+                        <strong>ATP:</strong> Si ATP aumenta → Ciclo INHIBIDO (ya tengo energía)
+                        <br>
+                        <strong>ADP:</strong> Si ADP es alto → Ciclo ACTIVO (necesito generar ATP)
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- BALANCE ENERGÉTICO -->
+        <div id="energia" class="container">
+            <div class="section">
+                <div class="section-title" onclick="toggleSection(this)">
+                    <span class="expand-icon">▼</span>
+                    Balance Energético - ATP Producido
+                </div>
+                <div class="section-content">
+                    <div class="info-box">
+                        <span class="info-icon">⚡</span>
+                        <strong>Energía conservada en coenzimas reducidas y 1 GTP por vuelta</strong>
+                    </div>
+
+                    <div class="molecule-3d">
+                        <div class="molecule-text">BALANCE ENERGÉTICO<br>ATP POR VUELTA</div>
+                    </div>
+
+                    <div class="subsection">
+                        <div class="subsection-title">Cálculo de ATP por vuelta del ciclo</div>
+                        <div class="table-container">
+                            <table>
+                                <tr>
+                                    <th>Coenzima Reducida</th>
+                                    <th>Cantidad en Ciclo</th>
+                                    <th>ATP por coenzima</th>
+                                    <th>Total ATP</th>
+                                </tr>
+                                <tr>
+                                    <td>NADH (mitocondria)</td>
+                                    <td>3</td>
+                                    <td>3 ATP</td>
+                                    <td>9 ATP</td>
+                                </tr>
+                                <tr>
+                                    <td>FADH₂ (mitocondria)</td>
+                                    <td>1</td>
+                                    <td>2 ATP</td>
+                                    <td>2 ATP</td>
+                                </tr>
+                                <tr>
+                                    <td>GTP (equivalente ATP)</td>
+                                    <td>1</td>
+                                    <td>1 ATP</td>
+                                    <td>1 ATP</td>
+                                </tr>
+                                <tr style="background: rgba(255, 23, 68, 0.3);">
+                                    <td colspan="3"><strong>TOTAL POR VUELTA</strong></td>
+                                    <td><strong>12 ATP</strong></td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="subsection">
+                        <div class="subsection-title">Detalles del Cálculo</div>
+                        <ul>
+                            <li><strong>1 NADH en mitocondria produce:</strong> 3 ATP × 3 en el ciclo = 9 ATP</li>
+                            <li><strong>1 FADH₂ en mitocondria produce:</strong> 2 ATP × 1 en el ciclo = 2 ATP</li>
+                            <li><strong>1 GTP es análogo a 1 ATP × 1 en el ciclo = 1 ATP</strong></li>
+                        </ul>
+                    </div>
+
+                    <div class="key-point">
+                        🎯 <strong>COMPARACIÓN:</strong>
+                        <div style="margin-top: 10px;">
+                            <strong>Glicólisis aeróbica:</strong> 30-32 ATP por glucosa
+                            <br>
+                            <strong>Ciclo de Krebs:</strong> 12 ATP por Acetil-CoA (que viene de piruvato)
+                            <br>
+                            <strong>Total por glucosa:</strong> 30-32 + 12 = 42-44 ATP
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- REACCIONES ANAPLÉROTICAS -->
+        <div id="anaplerotic" class="container">
+            <div class="section">
+                <div class="section-title" onclick="toggleSection(this)">
+                    <span class="expand-icon">▼</span>
+                    Reacciones Anapléroticas
+                </div>
+                <div class="section-content">
+                    <div class="info-box">
+                        <span class="info-icon">🔁</span>
+                        <strong>Reacciones Anapléroticas:</strong> Reponen intermediarios del ciclo utilizados en rutas biosintéticas
+                    </div>
+
+                    <div class="subsection">
+                        <div class="subsection-title">¿Por qué son necesarias?</div>
+                        <p>Los intermediarios del ciclo se usan en:</p>
+                        <ul>
+                            <li>Síntesis de aminoácidos</li>
+                            <li>Síntesis de nucleótidos</li>
+                            <li>Síntesis de otras biomoléculas</li>
+                        </ul>
+                        <p style="margin-top: 10px;">Por eso necesitan reponerse para dar continuidad al ciclo</p>
+                    </div>
+
+                    <div class="subsection">
+                        <div class="subsection-title">Principales Reacciones Anapléroticas</div>
+                        <ul>
+                            <li><strong>1. Piruvato Descarboxilasa genera OXALOACETATO</strong>
+                                <div class="formula">Piruvato → Oxaloacetato (intermediario del ciclo)</div>
+                            </li>
+
+                            <li><strong>2. Enzima Málica genera PIRUVATO</strong>
+                                <div class="formula">Malato → Piruvato (no es parte del ciclo, pero genera Acetil-CoA)</div>
+                            </li>
+
+                            <li><strong>3. Por transaminaciones se genera OXALOACETATO o α-CETOGLUTARATO</strong>
+                                <ul>
+                                    <li>Permite incorporar aminoácidos</li>
+                                </ul>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="subsection">
+                        <div class="subsection-title">Uso de Intermediarios del Ciclo</div>
+                        <ul>
+                            <li><strong>α-Cetoglutarato:</strong> Si se transaminan → Forman aminoácidos</li>
+                            <li><strong>Succinil-CoA:</strong> Interviene en síntesis de muchas moléculas</li>
+                            <li><strong>Fumarato:</strong> Interviene en el ciclo de la urea</li>
+                            <li><strong>Oxaloacetato:</strong> Base para gluconeogénesis</li>
+                        </ul>
+                    </div>
+
+                    <div class="key-point">
+                        💡 <strong>DATO IMPORTANTE:</strong> El ciclo de Krebs NO es solo para energía, sino también para biosíntesis y degradación de biomoléculas
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- IMPORTANCIA DENTAL -->
+        <div id="dental" class="container">
+            <div class="section">
+                <div class="section-title" onclick="toggleSection(this)">
+                    <span class="expand-icon">▼</span>
+                    Importancia Dental del Ciclo de Krebs
+                </div>
+                <div class="section-content">
+                    <div class="info-box">
+                        <span class="info-icon">🦷</span>
+                        <strong>El Flúor y el Ciclo de Krebs - Prevención de Caries</strong>
+                    </div>
+
+                    <div class="subsection">
+                        <div class="subsection-title">Mecanismo del Flúor en la Boca</div>
+                        <ul>
+                            <li><strong>1. Flúor ingresa a bacterias bucales</strong></li>
+                            <li><strong>2. Se convierte en fluoroacetato</strong></li>
+                            <li><strong>3. Fluoroacetato se convierte en fluorocitrato</strong></li>
+                            <li><strong>4. Fluorocitrato INHIBE ACONITASA</strong></li>
+                            <li><strong>5. Se paraliza el ciclo de Krebs</strong></li>
+                            <li><strong>6. Las bacterias NO generan ATP</strong></li>
+                            <li><strong>7. Las bacterias mueren</strong></li>
+                            <li><strong>8. NO hay caries</strong></li>
+                        </ul>
+                    </div>
+
+                    <div class="molecule-3d">
+                        <div class="molecule-text">FLÚOR → INHIBE ACONITASA<br>BACTERIAS SIN ENERGÍA</div>
+                    </div>
+
+                    <div class="key-point">
+                        🦷 <strong>RESUMEN DENTAL:</strong>
+                        <div style="margin-top: 10px;">
+                            FLÚOR → Inhibe ciclo de Krebs → Bacteria sin energía → Muere → NO CARIES
+                        </div>
+                    </div>
+
+                    <div class="subsection">
+                        <div class="subsection-title">Por qué es importante en Odontología</div>
+                        <ul>
+                            <li>Las bacterias cariógenas necesitan energía para vivir</li>
+                            <li>Necesitan energía para sintetizar PEC (polisacáridos extracelulares)</li>
+                            <li>Necesitan energía para formar biopelículas</li>
+                            <li>El flúor les quita esa energía</li>
+                        </ul>
+                    </div>
+
+                    <div class="key-point" style="background: rgba(0, 230, 118, 0.15); border-left-color: var(--secondary);">
+                        💡 <strong>APLICACIÓN CLÍNICA:</strong> Por eso las pastas de dientes contienen flúor - ¡es un antibiótico bioquímico!
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- QUIZ -->
+        <div id="quiz" class="container">
+            <div class="quiz-container">
+                <h2 style="color: var(--primary); margin-bottom: 15px;">❓ Quiz Interactivo - 40+ Preguntas</h2>
+
+                <div class="quiz-progress">
+                    <span id="questionCounter">Pregunta 1 de 40</span>
+                </div>
+
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+
+                <form id="quizForm">
+                    <div id="quizContent"></div>
+                </form>
+
+                <div class="quiz-buttons" style="margin-top: 20px;">
+                    <button type="button" class="btn btn-secondary" onclick="previousQuestion()" id="prevBtn" style="display:none;">← Anterior</button>
+                    <button type="button" class="btn btn-primary" onclick="nextQuestion()" id="nextBtn">Siguiente →</button>
+                    <button type="button" class="btn btn-secondary" onclick="submitQuiz()" id="submitBtn" style="display:none;">Enviar</button>
+                </div>
+
+                <div id="scoreCard" class="score-card" style="display:none; margin-top: 30px;">
+                    <div>Tu puntuación final:</div>
+                    <div class="score-value" id="finalScore">0%</div>
+                    <div id="scoreMessage"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- RESUMEN -->
+        <div id="resumen" class="container">
+            <div class="section">
+                <div class="section-title" onclick="toggleSection(this)">
+                    <span class="expand-icon">▼</span>
+                    Resumen Final - Conceptos Clave
+                </div>
+                <div class="section-content">
+                    <div class="key-point">
+                        1️⃣ <strong>CICLO DE KREBS:</strong> Centro metabólico, oxida Acetil-CoA a CO₂
+                    </div>
+
+                    <div class="key-point">
+                        2️⃣ <strong>UBICACIÓN:</strong> Mitocondria (matriz mitocondrial)
+                    </div>
+
+                    <div class="key-point">
+                        3️⃣ <strong>PUNTO DE ENTRADA:</strong> Acetil-CoA + Oxaloacetato → Citrato (primer paso)
+                    </div>
+
+                    <div class="key-point">
+                        4️⃣ <strong>COMPLEJO PDH:</strong> E1, E2, E3 (30:60:6) - Genera Acetil-CoA
+                    </div>
+
+                    <div class="key-point">
+                        5️⃣ <strong>COFACTORES PDH:</strong> TPP, FAD, NAD, CoA, Lipoamida
+                    </div>
+
+                    <div class="key-point">
+                        6️⃣ <strong>8 REACCIONES:</strong> Citrato → Isocitrato → α-cetoglutarato → Succinil-CoA → Succinato → Fumarato → Malato → Oxaloacetato
+                    </div>
+
+                    <div class="key-point">
+                        7️⃣ <strong>REGULACIÓN PDH:</strong> PDK fosforila (inactiva) en ayuno, PDP desfosforila (activa) post-prandial
+                    </div>
+
+                    <div class="key-point">
+                        8️⃣ <strong>ACONITASA:</strong> INHIBIDA por FLÚOR (importancia dental)
+                    </div>
+
+                    <div class="key-point">
+                        9️⃣ <strong>BALANCE ENERGÉTICO:</strong> 3 NADH (9 ATP) + 1 FADH₂ (2 ATP) + 1 GTP (1 ATP) = 12 ATP por vuelta
+                    </div>
+
+                    <div class="key-point">
+                        🔟 <strong>REACCIONES ANAPLÉROTICAS:</strong> Reponen intermediarios usados en biosíntesis
+                    </div>
+
+                    <div class="key-point" style="background: rgba(255, 23, 68, 0.25); margin-top: 30px;">
+                        ⚠️ <strong>PREGUNTAS TÍPICAS DE EXAMEN:</strong>
+                        <div style="margin-top: 10px;">
+                            • Enzimas que forman coenzimas reducidas<br>
+                            • Regulación por fosforilación (PDK vs PDP)<br>
+                            • ATP producido por vuelta<br>
+                            • Efecto del flúor en aconitasa<br>
+                            • Cofactores del complejo PDH<br>
+                            • Orden de las 8 reacciones<br>
+                            • Enzimas del ciclo y sus inhibidores<br>
+                            • Reacciones anapléroticas
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>⚡ Guía Completa de Ciclo de Krebs - Bioquímica Dentaria</p>
+            <p>Basado en: Hermanos Bioquímicos (@HERMANOSBIOQUIMICOS)</p>
+            <p style="margin-top: 10px; font-size: 11px;">Última actualización: 2024</p>
+        </div>
+    </main>
+
+    <script>
+        const quizQuestions = [
+            {
+                question: "¿Dónde ocurre el Ciclo de Krebs en la célula?",
+                options: ["Citosol", "Matriz mitocondrial", "Membrana plasmática", "Retículo endoplasmático"],
+                correct: 1,
+                explanation: "El ciclo de Krebs ocurre en la matriz mitocondrial"
+            },
+            {
+                question: "¿Cuál es la reacción inicial del Ciclo de Krebs?",
+                options: ["Acetil-CoA forma Citrato", "Oxaloacetato forma Citrato", "Citrato forma Isocitrato", "Isocitrato forma α-cetoglutarato"],
+                correct: 0,
+                explanation: "Acetil-CoA (2C) + Oxaloacetato (4C) → Citrato (6C)"
+            },
+            {
+                question: "¿Cuántas enzimas catalíticas tiene el Complejo PDH?",
+                options: ["1", "2", "3", "5"],
+                correct: 2,
+                explanation: "El complejo PDH tiene 3 enzimas catalíticas: E1, E2, E3 en relación 30:60:6"
+            },
+            {
+                question: "¿Cuál es la proporción estequiométrica del Complejo PDH?",
+                options: ["20:40:10", "30:60:6", "10:20:5", "15:30:3"],
+                correct: 1,
+                explanation: "E1, E2, E3 en relación 30:60:6 (60 subunidades E2 forman el núcleo)"
+            },
+            {
+                question: "¿Qué cofactor se deriva de la vitamina B6 en el Complejo PDH?",
+                options: ["FAD", "TPP", "NAD", "CoA"],
+                correct: 1,
+                explanation: "TPP (Pirofosfato de Tiamina) se deriva de vitamina B6"
+            },
+            {
+                question: "¿Cuántos CO2 se liberan en una vuelta del Ciclo de Krebs?",
+                options: ["1", "2", "3", "4"],
+                correct: 1,
+                explanation: "Se liberan 2 moléculas de CO2 por vuelta del ciclo"
+            },
+            {
+                question: "¿Cuál es la enzima que cataliza la síntesis de Citrato?",
+                options: ["Aconitasa", "Citrato Sintasa", "Isocitrato Deshidrogenasa", "Malato Deshidrogenasa"],
+                correct: 1,
+                explanation: "Citrato Sintasa condensa Acetil-CoA con Oxaloacetato"
+            },
+            {
+                question: "¿Qué enzima se inhibe por el Flúor?",
+                options: ["Citrato Sintasa", "Aconitasa", "Succinato Deshidrogenasa", "Fumarasa"],
+                correct: 1,
+                explanation: "Aconitasa es inhibida por fluoroacetato/fluorocitrato"
+            },
+            {
+                question: "¿Cuál es el intermediario entre Citrato e Isocitrato?",
+                options: ["Oxaloacetato", "Cis-Aconitato", "α-Cetoglutarato", "Malato"],
+                correct: 1,
+                explanation: "Cis-Aconitato es el intermediario formado por deshidratación de Citrato"
+            },
+            {
+                question: "¿Cuántos NADH se generan en una vuelta del Ciclo de Krebs?",
+                options: ["1", "2", "3", "4"],
+                correct: 2,
+                explanation: "Se generan 3 NADH por vuelta (en reacciones 3, 4 y 8)"
+            },
+            {
+                question: "¿Cuántos FADH2 se generan en una vuelta del Ciclo de Krebs?",
+                options: ["1", "2", "3", "4"],
+                correct: 0,
+                explanation: "Se genera 1 FADH2 en la reacción de succinato a fumarato"
+            },
+            {
+                question: "¿Cuánto ATP se produce por vuelta del Ciclo de Krebs?",
+                options: ["6 ATP", "9 ATP", "12 ATP", "15 ATP"],
+                correct: 2,
+                explanation: "12 ATP (9 de NADH + 2 de FADH2 + 1 de GTP)"
+            },
+            {
+                question: "¿Qué reacción del Ciclo produce directamente GTP?",
+                options: ["Citrato a Isocitrato", "Succinil-CoA a Succinato", "Fumarato a Malato", "Malato a Oxaloacetato"],
+                correct: 1,
+                explanation: "La reacción 5: Succinil-CoA → Succinato produce GTP"
+            },
+            {
+                question: "¿Cuál es la enzima de la reacción 4 del Ciclo?",
+                options: ["Isocitrato Deshidrogenasa", "α-Cetoglutarato Deshidrogenasa", "Succinato Deshidrogenasa", "Fumarasa"],
+                correct: 1,
+                explanation: "α-Cetoglutarato Deshidrogenasa (es un complejo similar a PDH)"
+            },
+            {
+                question: "¿Qué enzima cataliza la reacción de Succinato a Fumarato?",
+                options: ["Aconitasa", "Succinato Deshidrogenasa", "Fumarasa", "Malato Deshidrogenasa"],
+                correct: 1,
+                explanation: "Succinato Deshidrogenasa está unida a membrana interna"
+            },
+            {
+                question: "¿Qué es una reacción anaplérotica?",
+                options: ["Una que genera CO2", "Una que regenera intermediarios usados", "Una que produce ATP", "Una de óxido-reducción"],
+                correct: 1,
+                explanation: "Reponen los intermediarios del ciclo utilizados en síntesis"
+            },
+            {
+                question: "¿Qué produce la Piruvato Descarboxilasa como reacción anaplérotica?",
+                options: ["Isocitrato", "α-Cetoglutarato", "Oxaloacetato", "Malato"],
+                correct: 2,
+                explanation: "Piruvato Descarboxilasa genera Oxaloacetato (intermediario del ciclo)"
+            },
+            {
+                question: "¿Cuál es la función de la Citrato Sintasa?",
+                options: ["Degradar Citrato", "Sintetizar Citrato", "Inhibir el ciclo", "Producir CO2"],
+                correct: 1,
+                explanation: "Cataliza la primera reacción: Acetil-CoA + Oxaloacetato → Citrato"
+            },
+            {
+                question: "¿Qué enzima cataliza la reacción de Fumarato a Malato?",
+                options: ["Aconitasa", "Fumarasa", "Malato Deshidrogenasa", "Succinato Deshidrogenasa"],
+                correct: 1,
+                explanation: "Fumarasa o Fumarato Hidratasa añade agua"
+            },
+            {
+                question: "¿Cuál es el carbono que se elimina como CO2 en la reacción de α-Cetoglutarato?",
+                options: ["C1", "C2", "C3", "C4"],
+                correct: 2,
+                explanation: "En el carbono 3 sale un CO2 en la reacción de α-Cetoglutarato Deshidrogenasa"
+            },
+            {
+                question: "¿Cuándo está ACTIVO el PDH?",
+                options: ["En ayuno", "Post-prandial (después de comer)", "Siempre", "De noche"],
+                correct: 1,
+                explanation: "Post-prandial: Insulina → Desfosforilación → PDH ACTIVO"
+            },
+            {
+                question: "¿Qué hace la PDK (Piruvato Deshidrogenasa Kinasa)?",
+                options: ["Activa PDH", "Fosforila PDH", "Desfosforila PDH", "Inhibe competitivamente"],
+                correct: 1,
+                explanation: "PDK FOSFORILA → PDH inactiva (en ayuno)"
+            },
+            {
+                question: "¿Qué hace la PDP (Piruvato Deshidrogenasa Fosfatasa)?",
+                options: ["Activa PDH", "Desfosforila PDH", "Inhibe PDH", "Produce ATP"],
+                correct: 1,
+                explanation: "PDP DESFOSFORILA → PDH activa (post-prandial)"
+            },
+            {
+                question: "¿Cuál es la característica termodinámica de la reacción de Citrato Sintasa?",
+                options: ["Reversible", "Irreversible, exergónica", "Endergónica", "Neutral"],
+                correct: 1,
+                explanation: "Irreversible, espontánea y exergónica (ΔG° = -32.2 kJ/mol)"
+            },
+            {
+                question: "¿Qué sustancia inhibe la Aconitasa en la boca?",
+                options: ["Calcio", "Flúor", "Magnesio", "Fósforo"],
+                correct: 1,
+                explanation: "El flúor inhibe aconitasa → sin energía bacteriana → muere"
+            },
+            {
+                question: "¿Qué intermediario del ciclo se usa para síntesis de aminoácidos?",
+                options: ["Citrato", "Succinato", "α-Cetoglutarato", "Fumarato"],
+                correct: 2,
+                explanation: "α-Cetoglutarato por transaminación forma aminoácidos"
+            },
+            {
+                question: "¿Cuál es el nombre de la reacción de Citrato a Isocitrato?",
+                options: ["Descarboxilación", "Isomerización", "Hidratación", "Oxidación"],
+                correct: 1,
+                explanation: "Es una reacción de isomerización con deshidratación e hidratación"
+            },
+            {
+                question: "¿Cuántos carbonos tiene el Citrato?",
+                options: ["4", "5", "6", "7"],
+                correct: 2,
+                explanation: "Citrato es C6 (Acetil-CoA 2C + Oxaloacetato 4C)"
+            },
+            {
+                question: "¿Cuántos carbonos tiene el Oxaloacetato?",
+                options: ["3", "4", "5", "6"],
+                correct: 1,
+                explanation: "Oxaloacetato es una molécula de 4 carbonos"
+            },
+            {
+                question: "¿Cuántos carbonos tiene el Acetil-CoA?",
+                options: ["1", "2", "3", "4"],
+                correct: 1,
+                explanation: "Acetil-CoA es una molécula de 2 carbonos"
+            },
+            {
+                question: "¿Cuál es el primer producto liberado en el Ciclo?",
+                options: ["NADH", "CO2", "ATP", "GTP"],
+                correct: 1,
+                explanation: "El primer CO2 se libera en la reacción de Isocitrato"
+            },
+            {
+                question: "¿En qué reacción se forma el primer NADH?",
+                options: ["Paso 1", "Paso 2", "Paso 3", "Paso 4"],
+                correct: 2,
+                explanation: "En el paso 3 (Isocitrato → α-Cetoglutarato)"
+            },
+            {
+                question: "¿Cuál es la relación de NADH a FADH2 en el ciclo?",
+                options: ["1:1", "2:1", "3:1", "4:1"],
+                correct: 2,
+                explanation: "Se generan 3 NADH y 1 FADH2 (relación 3:1)"
+            },
+            {
+                question: "¿Qué tipo de fosforilación ocurre en la reacción de Succinil-CoA?",
+                options: ["Oxidativa", "A nivel de sustrato", "Fotosintética", "Chemiosmótica"],
+                correct: 1,
+                explanation: "Es fosforilación a nivel de sustrato que genera GTP"
+            },
+            {
+                question: "¿Cuál es la enzima de la reacción 8 del Ciclo?",
+                options: ["Fumarasa", "Malato Deshidrogenasa", "Succinato Deshidrogenasa", "Aconitasa"],
+                correct: 1,
+                explanation: "Malato Deshidrogenasa oxida malato a oxaloacetato"
+            },
+            {
+                question: "¿Por qué ocurre la reacción 8 aunque no es termodinámicamente favorable?",
+                options: ["Falta de sustrato", "Oxaloacetato es removido rápido", "Alta concentración de ATP", "Presencia de flúor"],
+                correct: 1,
+                explanation: "Oxaloacetato es rápidamente removido por Citrato Sintasa"
+            },
+            {
+                question: "¿Cuáles son los 3 cofactores principales del Complejo PDH?",
+                options: ["TPP, FAD, NAD", "CoA, Lipoamida, ATP", "GTP, NADH, FADH2", "Mg2+, Zn2+, Cu2+"],
+                correct: 0,
+                explanation: "TPP, FAD, NAD son los 3 cofactores principales"
+            }
+        ];
+
+        let currentQuestion = 0;
+        let userAnswers = [];
+        let quizStarted = false;
+
+        function initializeQuiz() {
+            const quizContent = document.getElementById('quizContent');
+            quizContent.innerHTML = '';
+
+            quizQuestions.forEach((q, index) => {
+                const questionDiv = document.createElement('div');
+                questionDiv.className = `question ${index === 0 ? 'active' : ''}`;
+                questionDiv.id = `question-${index}`;
+
+                let optionsHTML = q.options.map((option, optIndex) => `
+                    <label class="option">
+                        <input type="radio" name="question-${index}" value="${optIndex}" onchange="handleAnswer(${index}, ${optIndex})">
+                        <span>${option}</span>
+                    </label>
+                `).join('');
+
+                questionDiv.innerHTML = `
+                    <div class="question-title">${index + 1}. ${q.question}</div>
+                    ${optionsHTML}
+                    <div class="feedback" id="feedback-${index}"></div>
+                `;
+
+                quizContent.appendChild(questionDiv);
+            });
+
+            updateProgress();
+        }
+
+        function handleAnswer(questionIndex, selectedOption) {
+            userAnswers[questionIndex] = selectedOption;
+            const question = quizQuestions[questionIndex];
+            const feedbackDiv = document.getElementById(`feedback-${questionIndex}`);
+
+            if (selectedOption === question.correct) {
+                feedbackDiv.className = 'feedback show correct';
+                feedbackDiv.textContent = '✓ ¡Correcto! ' + question.explanation;
+            } else {
+                feedbackDiv.className = 'feedback show incorrect';
+                feedbackDiv.textContent = '✗ Incorrecto. ' + question.explanation;
+            }
+        }
+
+        function nextQuestion() {
+            if (currentQuestion < quizQuestions.length - 1) {
+                document.getElementById(`question-${currentQuestion}`).classList.remove('active');
+                currentQuestion++;
+                document.getElementById(`question-${currentQuestion}`).classList.add('active');
+                updateProgress();
+            }
+        }
+
+        function previousQuestion() {
+            if (currentQuestion > 0) {
+                document.getElementById(`question-${currentQuestion}`).classList.remove('active');
+                currentQuestion--;
+                document.getElementById(`question-${currentQuestion}`).classList.add('active');
+                updateProgress();
+            }
+        }
+
+        function updateProgress() {
+            document.getElementById('questionCounter').textContent = `Pregunta ${currentQuestion + 1} de ${quizQuestions.length}`;
+            const progress = ((currentQuestion + 1) / quizQuestions.length) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+
+            const prevBtn = document.getElementById('prevBtn');
+            const nextBtn = document.getElementById('nextBtn');
+            const submitBtn = document.getElementById('submitBtn');
+
+            if (currentQuestion === 0) {
+                prevBtn.style.display = 'none';
+            } else {
+                prevBtn.style.display = 'block';
+            }
+
+            if (currentQuestion === quizQuestions.length - 1) {
+                nextBtn.style.display = 'none';
+                submitBtn.style.display = 'block';
+            } else {
+                nextBtn.style.display = 'block';
+                submitBtn.style.display = 'none';
+            }
+        }
+
+        function submitQuiz() {
+            let score = 0;
+            quizQuestions.forEach((q, index) => {
+                if (userAnswers[index] === q.correct) {
+                    score++;
+                }
+            });
+
+            const percentage = Math.round((score / quizQuestions.length) * 100);
+            const scoreCard = document.getElementById('scoreCard');
+            const finalScore = document.getElementById('finalScore');
+            const scoreMessage = document.getElementById('scoreMessage');
+
+            finalScore.textContent = percentage + '%';
+
+            if (percentage >= 90) {
+                scoreMessage.textContent = '🌟 ¡Excelente! Dominas el Ciclo de Krebs';
+            } else if (percentage >= 75) {
+                scoreMessage.textContent = '✓ ¡Muy bien! Repasa algunos pasos';
+            } else if (percentage >= 60) {
+                scoreMessage.textContent = '⚠️ Bien, pero estudia más el ciclo';
+            } else {
+                scoreMessage.textContent = '📚 Necesitas estudiar más a fondo';
+            }
+
+            scoreCard.style.display = 'block';
+            document.getElementById('quizContent').style.display = 'none';
+            document.getElementById('prevBtn').style.display = 'none';
+            document.getElementById('submitBtn').style.display = 'none';
+        }
+
+        function toggleMenu() {
+            const menu = document.getElementById('menu');
+            menu.classList.toggle('active');
+        }
+
+        function openSection(sectionId) {
+            document.querySelectorAll('.container').forEach(c => c.classList.remove('active'));
+            document.getElementById(sectionId).classList.add('active');
+            document.getElementById('menu').classList.remove('active');
+
+            if (sectionId === 'quiz' && !quizStarted) {
+                initializeQuiz();
+                quizStarted = true;
+            }
+
+            window.scrollTo(0, 0);
+        }
+
+        function toggleSection(element) {
+            const section = element.closest('.section');
+            section.classList.toggle('expanded');
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            openSection('intro');
+        });
+    </script>
+</body>
+</html>
